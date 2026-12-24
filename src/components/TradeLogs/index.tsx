@@ -29,11 +29,22 @@ export default function TradeLogs({
   recent,
   years,
 }: TradeLogsProps) {
-  const [selectedYear, setSelectedYear] = useState<number>(
-    new Date().getFullYear()
-  );
+  const [selectedMonth, setSelectedMonth] = useState<string>("all");
+  const [selectedYear, setSelectedYear] = useState<string>("all");
 
-  console.log(years);
+  const filteredLogs = recent
+    ? tradeLogs
+    : tradeLogs.filter((log) => {
+        if (!log.date) return true;
+        const logDate = new Date(log.date);
+        const matchesMonth =
+          selectedMonth === "all" ||
+          logDate.getMonth() === parseInt(selectedMonth, 10);
+        const matchesYear =
+          selectedYear === "all" ||
+          logDate.getFullYear() === parseInt(selectedYear, 10);
+        return matchesMonth && matchesYear;
+      });
 
   return (
     <div className="w-full px-4 pb-7">
@@ -48,37 +59,39 @@ export default function TradeLogs({
       </div>
       {!recent && tradeLogs.length > 0 && (
         <div className="flex gap-2 mb-6">
-          {years && (
+          <div className="relative w-full">
+            <select
+              id="month"
+              aria-label="Filter by month"
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="w-full appearance-none bg-custom-teal px-3 py-2 rounded"
+            >
+              <option value="all">All Months</option>
+              {months.map((month, index) => (
+                <option key={month} value={String(index)}>
+                  {month}
+                </option>
+              ))}
+            </select>
+            <Icon
+              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
+              icon="chevron-down"
+              size={16}
+            />
+          </div>
+          {years && years.length > 0 && (
             <div className="relative w-full">
               <select
                 id="year"
+                aria-label="Filter by year"
                 value={selectedYear}
-                onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+                onChange={(e) => setSelectedYear(e.target.value)}
                 className="w-full appearance-none bg-custom-teal px-3 py-2 rounded"
               >
-                {months.map((month) => (
-                  <option key={month} value={month}>
-                    {month}
-                  </option>
-                ))}
-              </select>
-              <Icon
-                className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-                icon="chevron-down"
-                size={16}
-              />
-            </div>
-          )}
-          {years && (
-            <div className="relative w-full">
-              <select
-                id="year"
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-                className="w-full appearance-none bg-custom-teal px-3 py-2 rounded"
-              >
+                <option value="all">All Years</option>
                 {years.map((year) => (
-                  <option key={year} value={year}>
+                  <option key={year} value={String(year)}>
                     {year}
                   </option>
                 ))}
@@ -94,9 +107,10 @@ export default function TradeLogs({
       )}
 
       <div className="flex flex-col gap-2">
-        {tradeLogs.length > 0 ? (
-          tradeLogs.map((tradeLog: LogProps) => (
+        {filteredLogs.length > 0 ? (
+          filteredLogs.map((tradeLog: LogProps, index: number) => (
             <Log
+              key={`${tradeLog.date ?? index}-${tradeLog.title}-${tradeLog.amount}`}
               amount={tradeLog.amount}
               date={tradeLog.date}
               title={tradeLog.title}
@@ -105,7 +119,9 @@ export default function TradeLogs({
           ))
         ) : (
           <div className="text-center text-white/60 p-4 border-white/60 border">
-            No Trade Logs yet
+            {tradeLogs.length > 0
+              ? "No Trade Logs found for this period"
+              : "No Trade Logs yet"}
           </div>
         )}
       </div>

@@ -5,9 +5,13 @@ import { LogProps } from "../Log";
 
 interface CardSliderProps {
   totals: LogProps[];
+  onVaultSettingsClick?: () => void;
 }
 
-export default function CardSlider({ totals }: CardSliderProps) {
+export default function CardSlider({
+  totals,
+  onVaultSettingsClick,
+}: CardSliderProps) {
   return (
     <div className="w-full px-4 pb-7 mb-5">
       {totals.length > 0 && (
@@ -22,11 +26,14 @@ export default function CardSlider({ totals }: CardSliderProps) {
           }}
         >
           {totals.map((total) => (
-            <SplideSlide>
+            <SplideSlide key={total.title}>
               <Card
                 icon={total.icon}
                 money={total.amount}
                 title={total.title}
+                onSettingsClick={
+                  total.title === "Vault" ? onVaultSettingsClick : undefined
+                }
               />
             </SplideSlide>
           ))}

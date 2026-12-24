@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LogType } from "../../hook/useTradeLogs";
 import { Input } from "../Input";
 import Icon from "../Icon";
@@ -12,7 +12,7 @@ interface TradeModalProps {
     date: number,
     amount: number,
     type: LogType
-  ) => void;
+  ) => boolean;
 }
 
 const MODAL_TITLE = {
@@ -27,46 +27,84 @@ export default function TradeLogModal({
   close,
   addTradeLog,
 }: TradeModalProps) {
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState("");
   const [title, setTitle] = useState("");
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, close]);
+
+  if (!open) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const ok = addTradeLog(
+      title,
+      new Date().getTime(),
+      parseFloat(amount),
+      type
+    );
+    if (ok) {
+      close(false);
+      setTitle("");
+      setAmount("");
+    }
+  };
+
   return (
-    open && (
-      <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md grid place-items-center">
-        <div className="relative w-11/12 bg-custom-teal p-3 rounded-md">
-          <h5 className="uppercase mb-3">{MODAL_TITLE[type]}</h5>
-          <Input label="entry" setValue={setTitle} value={title} type="text" />
+    <div
+      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md grid place-items-center"
+      onClick={() => close(false)}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="trade-log-modal-title"
+    >
+      <div
+        className="relative w-11/12 max-w-md bg-custom-teal p-4 rounded-md"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h5 id="trade-log-modal-title" className="uppercase mb-3 font-semibold">
+          {MODAL_TITLE[type]}
+        </h5>
+        <form onSubmit={handleSubmit}>
+          <Input
+            label="entry"
+            setValue={setTitle}
+            value={title}
+            type="text"
+            placeholder="e.g. Salary, Groceries"
+          />
           <Input
             label="amount"
             setValue={setAmount}
             value={amount}
             type="number"
+            placeholder="0"
+            min="0"
+            step="any"
           />
 
           <button
-            className="bg-white text-custom-teal px-2 py-1 rounded w-full"
-            onClick={() => {
-              addTradeLog(
-                title,
-                new Date().getTime(),
-                parseFloat(amount.toString()),
-                type
-              );
-              close(false);
-              setTitle("");
-              setAmount(0);
-            }}
+            type="submit"
+            className="bg-white text-custom-teal font-medium px-2 py-2 rounded w-full hover:bg-white/90 active:scale-[0.99] transition"
           >
             Add Log
           </button>
-          <div
-            className="absolute bg-red-600 p-2 rounded-full -right-2 -top-2"
-            onClick={() => close(false)}
-          >
-            <Icon icon="close" size={16} />
-          </div>
-        </div>
+        </form>
+        <button
+          type="button"
+          aria-label="Close modal"
+          className="absolute bg-red-600 p-2 rounded-full -right-2 -top-2 hover:bg-red-500 transition"
+          onClick={() => close(false)}
+        >
+          <Icon icon="close" size={16} />
+        </button>
       </div>
-    )
+    </div>
   );
 }
