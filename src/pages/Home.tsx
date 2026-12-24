@@ -5,6 +5,8 @@ import TradeLogs from "../components/TradeLogs";
 import useTradeLogs, { LogType } from "../hook/useTradeLogs";
 import TradeLogModal from "../components/TradeLogModal";
 import VaultSettingsModal from "../components/VaultSettingsModal";
+import AccountBreakdownModal from "../components/AccountBreakdownModal";
+import { LogProps } from "../components/Log";
 import { useState } from "react";
 
 export default function Home() {
@@ -18,6 +20,7 @@ export default function Home() {
 
   const [open, setOpen] = useState(false);
   const [vaultSettingsOpen, setVaultSettingsOpen] = useState(false);
+  const [breakdownCard, setBreakdownCard] = useState<LogProps | null>(null);
   const [type, setType] = useState<LogType>("loot");
 
   const openTradeLogModal = (logType: LogType) => {
@@ -33,6 +36,7 @@ export default function Home() {
       <CardSlider
         totals={totals}
         onVaultSettingsClick={() => setVaultSettingsOpen(true)}
+        onCardClick={(total) => setBreakdownCard(total)}
       />
       <div className="w-full px-4 pb-7 mb-3">
         <div className="flex text-white justify-between gap-2">
@@ -81,6 +85,13 @@ export default function Home() {
         close={setVaultSettingsOpen}
         withdrawFromVault={withdrawFromVault}
         setVaultBalance={setVaultBalance}
+      />
+      <AccountBreakdownModal
+        open={Boolean(breakdownCard)}
+        category={breakdownCard?.type ?? "loot"}
+        title={breakdownCard?.title ?? ""}
+        total={breakdownCard?.amount ?? 0}
+        close={() => setBreakdownCard(null)}
       />
     </div>
   );

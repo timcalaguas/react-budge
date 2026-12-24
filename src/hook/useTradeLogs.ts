@@ -118,7 +118,8 @@ function useTradeLogs({ limit = null }: useTradeLogProps) {
     title: string,
     date: number,
     amount: number,
-    type: LogType
+    type: LogType,
+    account: string = "cash"
   ): boolean => {
     if (!title.trim()) {
       toast.error("Please enter a title");
@@ -142,7 +143,13 @@ function useTradeLogs({ limit = null }: useTradeLogProps) {
       return false;
     }
 
-    const newLog: LogProps = { title: title.trim(), date, amount, type };
+    const newLog: LogProps = {
+      title: title.trim(),
+      date,
+      amount,
+      type,
+      account: account || "cash",
+    };
     persistAndSetLogs(newLog);
     calculateTotals(newLog);
     toast.success("Nice one!");

@@ -1,4 +1,5 @@
 import { formatDate, formatToPeso } from "../../utils/general";
+import { getAccountName } from "../../utils/phAccounts";
 import Icon from "../Icon";
 
 export interface LogProps {
@@ -7,6 +8,7 @@ export interface LogProps {
   date?: number;
   amount: number;
   icon?: string;
+  account?: string;
 }
 
 const TypeIcon = {
@@ -15,7 +17,7 @@ const TypeIcon = {
   spend: "fire",
 };
 
-export default function Log({ type, title, date, amount }: LogProps) {
+export default function Log({ type, title, date, amount, account }: LogProps) {
   const key: keyof typeof TypeIcon = type;
   const icon = TypeIcon[key];
 
@@ -27,8 +29,9 @@ export default function Log({ type, title, date, amount }: LogProps) {
         </div>
         <div>
           <h6 className="text-white font-medium">{title}</h6>
-          <p className=" text-xs opacity-55">
+          <p className="text-xs opacity-55">
             {date ? formatDate(date) : "Today"}
+            {account ? ` • ${getAccountName(account)}` : ""}
           </p>
         </div>
       </div>

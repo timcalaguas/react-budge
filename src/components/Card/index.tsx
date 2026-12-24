@@ -6,6 +6,7 @@ interface CardProps {
   icon?: string;
   title: string;
   onSettingsClick?: () => void;
+  onCardClick?: () => void;
 }
 
 export default function Card({
@@ -13,16 +14,23 @@ export default function Card({
   icon,
   title,
   onSettingsClick,
+  onCardClick,
 }: CardProps) {
   return (
-    <div className="bg-custom-teal p-4 rounded-3xl relative overflow-hidden">
+    <div
+      onClick={onCardClick}
+      className="bg-custom-teal p-4 rounded-3xl relative overflow-hidden cursor-pointer active:scale-[0.99] transition"
+    >
       <div className="relative z-10">
         <h2 className="text-xl font-semibold text-white flex items-center gap-2">
           {title}
           {title === "Vault" && (
             <button
               type="button"
-              onClick={onSettingsClick}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSettingsClick?.();
+              }}
               aria-label="Vault settings"
               className="p-1 rounded-full hover:bg-white/10 active:scale-95 transition"
             >
@@ -32,6 +40,9 @@ export default function Card({
         </h2>
         <p className="text-2xl font-bold text-green-500">
           {formatToPeso(money)}
+        </p>
+        <p className="text-[11px] text-white/60 mt-1">
+          Tap for bank / e-wallet breakdown
         </p>
       </div>
       <Icon
