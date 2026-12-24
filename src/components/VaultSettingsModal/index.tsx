@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Input } from "../Input";
-import Icon from "../Icon";
 import { formatToPeso } from "../../utils/general";
+import { Modal } from "../ui/Modal";
+import { Button } from "../ui/Button";
 
 interface VaultSettingsModalProps {
   open: boolean;
@@ -33,21 +34,9 @@ export default function VaultSettingsModal({
     }
   }, [open, vaultBalance]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, close]);
-
-  if (!open) return null;
-
   const handleWithdraw = (e: React.FormEvent) => {
     e.preventDefault();
-    const ok = withdrawFromVault(parseFloat(withdrawAmount), note);
-    if (ok) {
+    if (withdrawFromVault(parseFloat(withdrawAmount), note)) {
       setWithdrawAmount("");
       setNote("");
       close(false);
@@ -56,110 +45,82 @@ export default function VaultSettingsModal({
 
   const handleAdjust = (e: React.FormEvent) => {
     e.preventDefault();
-    const ok = setVaultBalance(parseFloat(newBalance));
-    if (ok) {
+    if (setVaultBalance(parseFloat(newBalance))) {
       close(false);
     }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md grid place-items-center"
-      onClick={() => close(false)}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="vault-settings-title"
+    <Modal
+      open={open}
+      onClose={() => close(false)}
+      id="vault-settings-title"
+      title="Vault Settings"
+      subtitle={`Current Vault: ${formatToPeso(vaultBalance)}`}
     >
-      <div
-        className="relative w-11/12 max-w-md bg-custom-teal p-4 rounded-md"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h5 id="vault-settings-title" className="uppercase mb-1 font-semibold">
-          Vault Settings
-        </h5>
-        <p className="text-sm text-white/70 mb-3">
-          Current Vault: {formatToPeso(vaultBalance)}
-        </p>
-
-        <div className="flex gap-2 mb-4">
-          <button
-            type="button"
-            onClick={() => setTab("withdraw")}
-            className={`flex-1 py-1.5 px-2 rounded text-sm font-medium transition-colors ${
-              tab === "withdraw"
-                ? "bg-white text-custom-teal"
-                : "bg-custom-dark/60 text-white/80 hover:bg-custom-dark"
-            }`}
-          >
-            Withdraw
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("adjust")}
-            className={`flex-1 py-1.5 px-2 rounded text-sm font-medium transition-colors ${
-              tab === "adjust"
-                ? "bg-white text-custom-teal"
-                : "bg-custom-dark/60 text-white/80 hover:bg-custom-dark"
-            }`}
-          >
-            Set Balance
-          </button>
-        </div>
-
-        {tab === "withdraw" ? (
-          <form onSubmit={handleWithdraw}>
-            <Input
-              label="note (optional)"
-              setValue={setNote}
-              value={note}
-              type="text"
-              placeholder="Vault Withdrawal"
-            />
-            <Input
-              label="amount"
-              setValue={setWithdrawAmount}
-              value={withdrawAmount}
-              type="number"
-              placeholder="0"
-              min="0"
-              step="any"
-            />
-            <button
-              type="submit"
-              className="bg-white text-custom-teal font-medium px-2 py-2 rounded w-full hover:bg-white/90 active:scale-[0.99] transition"
-            >
-              Move to Loot in Hand
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleAdjust}>
-            <Input
-              label="new vault balance"
-              setValue={setNewBalance}
-              value={newBalance}
-              type="number"
-              placeholder="0"
-              min="0"
-              step="any"
-            />
-            <button
-              type="submit"
-              className="bg-white text-custom-teal font-medium px-2 py-2 rounded w-full hover:bg-white/90 active:scale-[0.99] transition"
-            >
-              Update Vault Balance
-            </button>
-          </form>
-        )}
-
+      <div className="flex bg-custom-dark/70 p-1 rounded-xl mb-4">
         <button
           type="button"
-          aria-label="Close Vault Settings"
-          className="absolute bg-red-600 p-2 rounded-full -right-2 -top-2 hover:bg-red-500 transition"
-          onClick={() => close(false)}
+          onClick={() => setTab("withdraw")}
+          className={`flex-1 py-2 px-3 rounded-lg text-xs font-medium transition ${
+            tab === "withdraw"
+              ? "bg-white text-custom-dark shadow-sm"
+              : "text-white/70 hover:text-white"
+          }`}
         >
-          <Icon icon="close" size={16} />
+          Withdraw
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("adjust")}
+          className={`flex-1 py-2 px-3 rounded-lg text-xs font-medium transition ${
+            tab === "adjust"
+              ? "bg-white text-custom-dark shadow-sm"
+              : "text-white/70 hover:text-white"
+          }`}
+        >
+          Set Balance
         </button>
       </div>
-    </div>
+
+      {tab === "withdraw" ? (
+        <form onSubmit={handleWithdraw}>
+          <Input
+            label="note (optional)"
+            setValue={setNote}
+            value={note}
+            type="text"
+            placeholder="Vault Withdrawal"
+          />
+          <Input
+            label="amount"
+            setValue={setWithdrawAmount}
+            value={withdrawAmount}
+            type="number"
+            placeholder="0"
+            min="0"
+            step="any"
+          />
+          <Button type="submit" fullWidth className="mt-1">
+            Move to Loot in Hand
+          </Button>
+        </form>
+      ) : (
+        <form onSubmit={handleAdjust}>
+          <Input
+            label="new vault balance"
+            setValue={setNewBalance}
+            value={newBalance}
+            type="number"
+            placeholder="0"
+            min="0"
+            step="any"
+          />
+          <Button type="submit" fullWidth className="mt-1">
+            Update Vault Balance
+          </Button>
+        </form>
+      )}
+    </Modal>
   );
 }

@@ -1,7 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
 import { LogType } from "../../hook/useTradeLogs";
+import { addPartyTabItem, getPartyPeople } from "../../hook/usePartyTabs";
+import { getUserAccounts, PHAccount } from "../../utils/phAccounts";
+import { parseReceiptText } from "../../utils/receiptParser";
 import { Input } from "../Input";
-import Icon from "../Icon";
+import { Modal } from "../ui/Modal";
+import { Button } from "../ui/Button";
+import { Select } from "../ui/Select";
 
 interface TradeModalProps {
   type: "loot" | "save" | "spend";
@@ -11,14 +17,15 @@ interface TradeModalProps {
     title: string,
     date: number,
     amount: number,
-    type: LogType
+    type: LogType,
+    account?: string
   ) => boolean;
 }
 
 const MODAL_TITLE = {
-  loot: "ADD LOOT",
-  save: "MOVE TO VAULT",
-  spend: "BURN LOOT",
+  loot: "Add Loot",
+  save: "Move to Vault",
+  spend: "Burn Loot",
 };
 
 export default function TradeLogModal({
@@ -29,82 +36,220 @@ export default function TradeLogModal({
 }: TradeModalProps) {
   const [amount, setAmount] = useState("");
   const [title, setTitle] = useState("");
+  const [scanning, setScanning] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [rawText, setRawText] = useState("");
+  const [showRawText, setShowRawText] = useState(false);
+  const [people, setPeople] = useState<string[]>([]);
+  const [selectedPerson, setSelectedPerson] = useState("");
+  const [newPersonName, setNewPersonName] = useState("");
+  const [accounts, setAccounts] = useState<PHAccount[]>([]);
+  const [selectedAccount, setSelectedAccount] = useState("cash");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, close]);
+    if (!open) {
+      setScanning(false);
+      setProgress(0);
+      setRawText("");
+      setShowRawText(false);
+      setSelectedPerson("");
+      setNewPersonName("");
+      setSelectedAccount("cash");
+      return;
+    }
+    setPeople(getPartyPeople());
+    setAccounts(getUserAccounts());
+  }, [open]);
 
-  if (!open) return null;
+  const handleReceiptUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setScanning(true);
+    setProgress(0);
+    setRawText("");
+    setShowRawText(false);
+
+    try {
+      const { createWorker } = await import("tesseract.js");
+      const worker = await createWorker("eng", 1, {
+        logger: (m) => {
+          if (m.status === "recognizing text" && typeof m.progress === "number") {
+            setProgress(Math.round(m.progress * 100));
+          }
+        },
+      });
+
+      const {
+        data: { text },
+      } = await worker.recognize(file);
+      await worker.terminate();
+
+      const parsed = parseReceiptText(text);
+      setRawText(parsed.rawText);
+
+      if (parsed.title) setTitle(parsed.title);
+      if (parsed.amount !== null) setAmount(String(parsed.amount));
+
+      if (parsed.amount !== null) {
+        toast.success(
+          `Scanned receipt: ${parsed.title || "Entry"} — ₱${parsed.amount}`
+        );
+      } else {
+        toast.info("Receipt scanned. Please verify the amount manually.");
+      }
+    } catch {
+      toast.error("Failed to scan receipt. Please try another image.");
+    } finally {
+      setScanning(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const ok = addTradeLog(
-      title,
-      new Date().getTime(),
-      parseFloat(amount),
-      type
-    );
+    const numericAmount = parseFloat(amount);
+    const owedBy =
+      selectedPerson === "__new__" ? newPersonName.trim() : selectedPerson;
+
+    if (selectedPerson === "__new__" && !owedBy) {
+      toast.error("Please enter the person's name");
+      return;
+    }
+
+    const now = Date.now();
+    const ok = addTradeLog(title, now, numericAmount, type, selectedAccount);
     if (ok) {
+      if (owedBy) {
+        addPartyTabItem(owedBy, title, numericAmount, now);
+        toast.info(`Added to Party tab under ${owedBy}`);
+      }
       close(false);
       setTitle("");
       setAmount("");
+      setRawText("");
+      setShowRawText(false);
+      setSelectedPerson("");
+      setNewPersonName("");
+      setSelectedAccount("cash");
     }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md grid place-items-center"
-      onClick={() => close(false)}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="trade-log-modal-title"
-    >
-      <div
-        className="relative w-11/12 max-w-md bg-custom-teal p-4 rounded-md"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h5 id="trade-log-modal-title" className="uppercase mb-3 font-semibold">
-          {MODAL_TITLE[type]}
-        </h5>
-        <form onSubmit={handleSubmit}>
-          <Input
-            label="entry"
-            setValue={setTitle}
-            value={title}
-            type="text"
-            placeholder="e.g. Salary, Groceries"
+    <Modal
+      open={open}
+      onClose={() => close(false)}
+      id="trade-log-modal-title"
+      title={MODAL_TITLE[type]}
+      headerAction={
+        <>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={handleReceiptUpload}
           />
-          <Input
-            label="amount"
-            setValue={setAmount}
-            value={amount}
-            type="number"
-            placeholder="0"
-            min="0"
-            step="any"
-          />
-
-          <button
-            type="submit"
-            className="bg-white text-custom-teal font-medium px-2 py-2 rounded w-full hover:bg-white/90 active:scale-[0.99] transition"
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={scanning}
+            onClick={() => fileInputRef.current?.click()}
           >
-            Add Log
-          </button>
-        </form>
-        <button
-          type="button"
-          aria-label="Close modal"
-          className="absolute bg-red-600 p-2 rounded-full -right-2 -top-2 hover:bg-red-500 transition"
-          onClick={() => close(false)}
-        >
-          <Icon icon="close" size={16} />
-        </button>
-      </div>
-    </div>
+            {scanning ? `${progress}%` : "Scan Receipt"}
+          </Button>
+        </>
+      }
+    >
+      {scanning && (
+        <div className="w-full bg-custom-dark rounded-full h-1.5 mb-3 overflow-hidden">
+          <div
+            className="bg-green-400 h-full transition-all duration-150"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit}>
+        <Input
+          label="entry"
+          setValue={setTitle}
+          value={title}
+          type="text"
+          placeholder="e.g. Salary, Groceries"
+        />
+        <Input
+          label="amount"
+          setValue={setAmount}
+          value={amount}
+          type="number"
+          placeholder="0"
+          min="0"
+          step="any"
+        />
+
+        <Select
+          id="trade-account"
+          label={type === "loot" ? "to account" : "from account"}
+          value={selectedAccount}
+          onChange={(e) => setSelectedAccount(e.target.value)}
+          wrapperClassName="mb-3"
+          options={accounts.map((acc) => ({
+            value: acc.id,
+            label: `${acc.name} (${acc.category})`,
+          }))}
+        />
+
+        {rawText && (
+          <div className="mb-3">
+            <Select
+              id="owed-by"
+              label="who owes you this? (abono)"
+              value={selectedPerson}
+              onChange={(e) => setSelectedPerson(e.target.value)}
+              wrapperClassName="mb-2"
+              options={[
+                { value: "", label: "Me (Personal)" },
+                ...people.map((p) => ({ value: p, label: p })),
+                { value: "__new__", label: "+ Add new person..." },
+              ]}
+            />
+
+            {selectedPerson === "__new__" && (
+              <Input
+                label="person's name"
+                setValue={setNewPersonName}
+                value={newPersonName}
+                type="text"
+                placeholder="e.g. Juan"
+              />
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowRawText((prev) => !prev)}
+              className="text-xs text-white/65 hover:text-white underline"
+            >
+              {showRawText ? "Hide scanned text" : "Show scanned text"}
+            </button>
+            {showRawText && (
+              <pre className="mt-1.5 text-xs bg-custom-dark/80 border border-white/10 p-2.5 rounded-xl max-h-28 overflow-auto whitespace-pre-wrap text-white/75">
+                {rawText}
+              </pre>
+            )}
+          </div>
+        )}
+
+        <Button type="submit" fullWidth disabled={scanning} className="mt-1">
+          Add Log
+        </Button>
+      </form>
+    </Modal>
   );
 }
