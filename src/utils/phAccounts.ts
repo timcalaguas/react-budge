@@ -48,8 +48,34 @@ export const PH_ACCOUNTS: PHAccount[] = [
 
 const USER_ACCOUNTS_KEY = "userAccounts";
 
+function getCreditCardMeta(
+  id: string
+): { name: string; category: AccountCategory } | null {
+  if (!id.startsWith("cc:")) return null;
+  const cardId = id.slice(3);
+  try {
+    const raw = localStorage.getItem("creditCards");
+    const cards = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(cards)) {
+      const card = cards.find((c: { id?: string }) => c.id === cardId);
+      if (card) {
+        const suffix = card.lastFour ? ` •••• ${card.lastFour}` : "";
+        return {
+          name: `${card.bank} ${card.cardName}${suffix}`,
+          category: "Bank",
+        };
+      }
+    }
+  } catch {
+    // Fallback below
+  }
+  return { name: "Credit Card", category: "Bank" };
+}
+
 export function getAccountName(id?: string): string {
   if (!id) return "Cash";
+  const ccMeta = getCreditCardMeta(id);
+  if (ccMeta) return ccMeta.name;
   const found = PH_ACCOUNTS.find((a) => a.id === id);
   return found ? found.name : id;
 }
@@ -138,6 +164,15 @@ export function computeAccountBreakdown(
   }
 
   return Array.from(map.entries()).map(([id, amount]) => {
+    const ccMeta = getCreditCardMeta(id);
+    if (ccMeta) {
+      return {
+        id,
+        name: ccMeta.name,
+        category: ccMeta.category,
+        amount: category === "loot" ? amount : Math.max(0, amount),
+      };
+    }
     const meta = PH_ACCOUNTS.find((a) => a.id === id);
     return {
       id,

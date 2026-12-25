@@ -131,6 +131,49 @@ function useTradeLogs({ limit = null }: useTradeLogProps) {
       return false;
     }
 
+    const isCreditCardSpend =
+      type === "spend" && account.startsWith("cc:");
+
+    if (isCreditCardSpend) {
+      const cardId = account.slice(3);
+      try {
+        const rawCards = localStorage.getItem("creditCards");
+        const cards = rawCards ? JSON.parse(rawCards) : [];
+        const cardIndex = Array.isArray(cards)
+          ? cards.findIndex((c: { id?: string }) => c.id === cardId)
+          : -1;
+        if (cardIndex === -1) {
+          toast.error("Selected credit card not found");
+          return false;
+        }
+        const card = cards[cardIndex];
+        const nextBalance = (parseFloat(String(card.balance)) || 0) + amount;
+        if (nextBalance > (parseFloat(String(card.creditLimit)) || 0)) {
+          toast.error("Charge exceeds available credit limit");
+          return false;
+        }
+        cards[cardIndex] = { ...card, balance: nextBalance };
+        localStorage.setItem("creditCards", JSON.stringify(cards));
+      } catch {
+        toast.error("Unable to update credit card balance");
+        return false;
+      }
+
+      const newLog: LogProps = {
+        title: title.trim(),
+        date,
+        amount,
+        type,
+        account,
+      };
+      persistAndSetLogs(newLog);
+      const updatedTotals = getStoredTotals();
+      updatedTotals[2].amount += amount;
+      saveTotals(updatedTotals);
+      toast.success("Nice one!");
+      return true;
+    }
+
     const storedTotals = getStoredTotals();
     const currentLoot = storedTotals[0].amount;
 

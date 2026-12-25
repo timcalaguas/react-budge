@@ -44,6 +44,9 @@ export default function TradeLogModal({
   const [selectedPerson, setSelectedPerson] = useState("");
   const [newPersonName, setNewPersonName] = useState("");
   const [accounts, setAccounts] = useState<PHAccount[]>([]);
+  const [creditCards, setCreditCards] = useState<
+    Array<{ id: string; bank: string; cardName: string; lastFour?: string }>
+  >([]);
   const [selectedAccount, setSelectedAccount] = useState("cash");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -60,6 +63,13 @@ export default function TradeLogModal({
     }
     setPeople(getPartyPeople());
     setAccounts(getUserAccounts());
+    try {
+      const raw = localStorage.getItem("creditCards");
+      const parsed = raw ? JSON.parse(raw) : [];
+      setCreditCards(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setCreditCards([]);
+    }
   }, [open]);
 
   const handleReceiptUpload = async (
@@ -200,10 +210,20 @@ export default function TradeLogModal({
           value={selectedAccount}
           onChange={(e) => setSelectedAccount(e.target.value)}
           wrapperClassName="mb-3"
-          options={accounts.map((acc) => ({
-            value: acc.id,
-            label: `${acc.name} (${acc.category})`,
-          }))}
+          options={[
+            ...accounts.map((acc) => ({
+              value: acc.id,
+              label: `${acc.name} (${acc.category})`,
+            })),
+            ...(type === "spend"
+              ? creditCards.map((card) => ({
+                  value: `cc:${card.id}`,
+                  label: `${card.bank} ${card.cardName}${
+                    card.lastFour ? ` •••• ${card.lastFour}` : ""
+                  } (Credit Card)`,
+                }))
+              : []),
+          ]}
         />
 
         {rawText && (

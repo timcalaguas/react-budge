@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Log, { LogProps } from "../Log";
 import { useState } from "react";
 import Icon from "../Icon";
+import { EmptyState } from "../ui/EmptyState";
 
 interface TradeLogsProps {
   tradeLogs: LogProps[];
@@ -48,15 +49,26 @@ export default function TradeLogs({
 
   return (
     <div className="w-full px-4 pb-7">
-      <div className="flex justify-between items-center mb-3">
-        <h4 className="text-lg text-white">{recent && "Recent "}Trade Logs</h4>
-
-        {recent && (
+      {recent ? (
+        <div className="flex justify-between items-center mb-3">
+          <h4 className="text-lg text-white">Recent Trade Logs</h4>
           <Link to={"/trade-logs"} className="text-sm text-white/60 underline">
             View all
           </Link>
-        )}
-      </div>
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 mb-2">
+            <Icon icon="hand-coin" size={20} className="text-custom-light" />
+            <h4 className="text-xl text-white font-semibold tracking-tight">
+              Trade Logs
+            </h4>
+          </div>
+          <p className="text-sm text-white/60 mb-4">
+            Review your loot, vault transfers, and spending history.
+          </p>
+        </>
+      )}
       {!recent && tradeLogs.length > 0 && (
         <div className="flex gap-2 mb-6">
           <div className="relative w-full">
@@ -115,14 +127,15 @@ export default function TradeLogs({
               date={tradeLog.date}
               title={tradeLog.title}
               type={tradeLog.type}
+              account={tradeLog.account}
             />
           ))
         ) : (
-          <div className="text-center text-white/60 p-4 border-white/60 border">
+          <EmptyState>
             {tradeLogs.length > 0
-              ? "No Trade Logs found for this period"
-              : "No Trade Logs yet"}
-          </div>
+              ? "No Trade Logs found for this period."
+              : "No Trade Logs yet."}
+          </EmptyState>
         )}
       </div>
     </div>

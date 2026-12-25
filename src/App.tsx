@@ -3,6 +3,7 @@ import Home from "./pages/Home";
 import TradeLogsPage from "./pages/TradeLogs";
 import Stashes from "./pages/Stashes";
 import Party from "./pages/Party";
+import Cards from "./pages/Cards";
 import BottomTabs from "./components/BottomTabs";
 import { ToastContainer } from "react-toastify";
 import { Bounce } from "react-toastify/unstyled";
@@ -15,6 +16,7 @@ function App() {
         <Route path="/trade-logs" element={<TradeLogsPage />} />
         <Route path="/stashes" element={<Stashes />} />
         <Route path="/party" element={<Party />} />
+        <Route path="/cards" element={<Cards />} />
       </Routes>
 
       <BottomTabs />
