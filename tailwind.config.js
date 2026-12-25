@@ -14,6 +14,12 @@ export default {
       fontFamily: {
         work: ['"Work Sans"', "sans-serif"], // Optional custom alias
       },
+      borderRadius: {
+        lg: "0.25rem",
+        xl: "0.375rem",
+        "2xl": "0.5rem",
+        "3xl": "0.75rem",
+      },
     },
   },
   plugins: [],

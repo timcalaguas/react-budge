@@ -52,6 +52,15 @@ function getStoredStashes(): StashGoal[] {
   }
 }
 
+export function getStashesSummary(): { count: number; totalStashed: number } {
+  const stashes = getStoredStashes();
+  const totalStashed = stashes.reduce(
+    (sum, s) => sum + (parseFloat(String(s.saved)) || 0),
+    0
+  );
+  return { count: stashes.length, totalStashed };
+}
+
 export function useStashes() {
   const [stashes, setStashes] = useState<StashGoal[]>([]);
   const [balances, setBalances] = useState({ loot: 0, vault: 0 });
@@ -124,8 +133,12 @@ export function useStashes() {
     localStorage.setItem(TOTALS_KEY, JSON.stringify(totals));
     syncBalances();
 
+    const wasComplete = targetStash.saved >= targetStash.target;
+    const nextSaved = targetStash.saved + amount;
+    const isNowComplete = nextSaved >= targetStash.target;
+
     const updatedStashes = stashes.map((s) =>
-      s.id === id ? { ...s, saved: s.saved + amount } : s
+      s.id === id ? { ...s, saved: nextSaved } : s
     );
     persistStashes(updatedStashes);
 
@@ -147,7 +160,11 @@ export function useStashes() {
       // Ignore log write failure
     }
 
-    toast.success(`Moved ₱${amount} to ${targetStash.name}!`);
+    if (!wasComplete && isNowComplete) {
+      toast.success(`Goal "${targetStash.name}" complete! 🎉`);
+    } else {
+      toast.success(`Moved ₱${amount} to ${targetStash.name}!`);
+    }
     return true;
   };
 

@@ -96,6 +96,8 @@ export default function Stashes() {
         <div className="flex flex-col gap-3">
           {stashes.length > 0 ? (
             stashes.map((stash) => {
+              const isComplete =
+                stash.target > 0 && stash.saved >= stash.target;
               const pct = Math.min(
                 100,
                 stash.target > 0
@@ -105,11 +107,19 @@ export default function Stashes() {
               return (
                 <div
                   key={stash.id}
-                  className="bg-custom-slate/90 rounded-2xl p-4 border border-white/10"
+                  className={`bg-custom-slate/90 rounded-2xl p-4 border transition-colors ${
+                    isComplete
+                      ? "border-green-400/50 shadow-md shadow-green-950/30"
+                      : "border-white/10"
+                  }`}
                 >
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center justify-between mb-3 gap-2">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="grid place-items-center w-11 h-11 rounded-2xl bg-custom-dark text-custom-light shrink-0">
+                      <div
+                        className={`grid place-items-center w-11 h-11 rounded-2xl bg-custom-dark shrink-0 ${
+                          isComplete ? "text-green-400" : "text-custom-light"
+                        }`}
+                      >
                         <Icon icon={stash.icon} size={22} />
                       </div>
                       <div className="min-w-0">
@@ -122,29 +132,36 @@ export default function Stashes() {
                         </p>
                       </div>
                     </div>
+                    {isComplete && (
+                      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider bg-green-500/20 text-green-300 border border-green-400/30 px-2.5 py-1 rounded-full">
+                        Completed
+                      </span>
+                    )}
                   </div>
 
                   <div className="w-full h-2 bg-custom-dark rounded-full overflow-hidden mb-3">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        pct >= 100 ? "bg-green-400" : "bg-custom-light"
+                        isComplete ? "bg-green-400" : "bg-custom-light"
                       }`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
 
                   <div className="flex justify-end gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        setFundingGoal(stash);
-                        setFundAmount("");
-                        setFundSource("loot");
-                      }}
-                    >
-                      Move Funds
-                    </Button>
+                    {!isComplete && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setFundingGoal(stash);
+                          setFundAmount("");
+                          setFundSource("vault");
+                        }}
+                      >
+                        Move Funds
+                      </Button>
+                    )}
                     <Button
                       variant="danger"
                       size="sm"

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Input } from "../Input";
 import { formatToPeso } from "../../utils/general";
+import { getStashesSummary } from "../../hook/useStashes";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 
@@ -21,16 +23,19 @@ export default function VaultSettingsModal({
   withdrawFromVault,
   setVaultBalance,
 }: VaultSettingsModalProps) {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<VaultTab>("withdraw");
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [note, setNote] = useState("");
   const [newBalance, setNewBalance] = useState("");
+  const [stashSummary, setStashSummary] = useState({ count: 0, totalStashed: 0 });
 
   useEffect(() => {
     if (open) {
       setWithdrawAmount("");
       setNote("");
       setNewBalance(String(vaultBalance));
+      setStashSummary(getStashesSummary());
     }
   }, [open, vaultBalance]);
 
@@ -58,6 +63,27 @@ export default function VaultSettingsModal({
       title="Vault Settings"
       subtitle={`Current Vault: ${formatToPeso(vaultBalance)}`}
     >
+      <div className="flex items-center justify-between bg-custom-teal/40 border border-white/10 px-3.5 py-3 rounded-2xl mb-4">
+        <div>
+          <p className="text-[11px] uppercase tracking-wider text-white/65">
+            Stashes ({stashSummary.count})
+          </p>
+          <p className="text-sm font-semibold text-green-400 tabular-nums">
+            {formatToPeso(stashSummary.totalStashed)} allocated
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            close(false);
+            navigate("/stashes");
+          }}
+        >
+          Manage Stashes
+        </Button>
+      </div>
+
       <div className="flex bg-custom-dark/70 p-1 rounded-xl mb-4">
         <button
           type="button"

@@ -1,11 +1,16 @@
 import { LogProps } from "../components/Log";
 
 export type AccountCategory = "Cash" | "E-Wallet" | "Digital Bank" | "Bank";
+export type InterestCrediting = "daily" | "monthly" | "quarterly";
 
 export interface PHAccount {
   id: string;
   name: string;
   category: AccountCategory;
+  /** Base annual interest rate in percent (e.g. 3.25 = 3.25% p.a.) */
+  interestRate?: number;
+  /** How often the bank credits earned interest */
+  interestCrediting?: InterestCrediting;
 }
 
 export const PH_ACCOUNTS: PHAccount[] = [
@@ -14,36 +19,168 @@ export const PH_ACCOUNTS: PHAccount[] = [
 
   // E-Wallets
   { id: "gcash", name: "GCash", category: "E-Wallet" },
-  { id: "maya", name: "Maya", category: "E-Wallet" },
+  {
+    id: "maya",
+    name: "Maya",
+    category: "E-Wallet",
+    interestRate: 3.0,
+    interestCrediting: "daily",
+  },
   { id: "grabpay", name: "GrabPay", category: "E-Wallet" },
   { id: "shopeepay", name: "ShopeePay", category: "E-Wallet" },
   { id: "coinsph", name: "Coins.ph", category: "E-Wallet" },
   { id: "palawanpay", name: "PalawanPay", category: "E-Wallet" },
 
-  // Digital Banks
-  { id: "gotyme", name: "GoTyme Bank", category: "Digital Bank" },
-  { id: "seabank", name: "SeaBank", category: "Digital Bank" },
-  { id: "tonik", name: "Tonik", category: "Digital Bank" },
-  { id: "cimb", name: "CIMB Bank", category: "Digital Bank" },
-  { id: "unobank", name: "UnoBank", category: "Digital Bank" },
-  { id: "ownbank", name: "OwnBank", category: "Digital Bank" },
-  { id: "diskartech", name: "DiskarTech", category: "Digital Bank" },
-  { id: "netbank", name: "Netbank", category: "Digital Bank" },
+  // Digital Banks (base savings rates p.a., 2026)
+  {
+    id: "gotyme",
+    name: "GoTyme Bank",
+    category: "Digital Bank",
+    interestRate: 3.0,
+    interestCrediting: "monthly",
+  },
+  {
+    id: "seabank",
+    name: "SeaBank",
+    category: "Digital Bank",
+    interestRate: 3.25,
+    interestCrediting: "daily",
+  },
+  {
+    id: "tonik",
+    name: "Tonik",
+    category: "Digital Bank",
+    interestRate: 4.0,
+    interestCrediting: "monthly",
+  },
+  {
+    id: "cimb",
+    name: "CIMB Bank",
+    category: "Digital Bank",
+    interestRate: 2.3,
+    interestCrediting: "monthly",
+  },
+  {
+    id: "unobank",
+    name: "UnoBank",
+    category: "Digital Bank",
+    interestRate: 3.5,
+    interestCrediting: "daily",
+  },
+  {
+    id: "ownbank",
+    name: "OwnBank",
+    category: "Digital Bank",
+    interestRate: 3.5,
+    interestCrediting: "daily",
+  },
+  {
+    id: "diskartech",
+    name: "DiskarTech",
+    category: "Digital Bank",
+    interestRate: 4.88,
+    interestCrediting: "monthly",
+  },
+  {
+    id: "netbank",
+    name: "Netbank",
+    category: "Digital Bank",
+    interestRate: 4.0,
+    interestCrediting: "daily",
+  },
 
-  // Traditional Banks
-  { id: "bdo", name: "BDO", category: "Bank" },
-  { id: "bpi", name: "BPI", category: "Bank" },
-  { id: "metrobank", name: "Metrobank", category: "Bank" },
-  { id: "unionbank", name: "UnionBank", category: "Bank" },
-  { id: "landbank", name: "Landbank", category: "Bank" },
-  { id: "pnb", name: "PNB", category: "Bank" },
-  { id: "securitybank", name: "Security Bank", category: "Bank" },
-  { id: "rcbc", name: "RCBC", category: "Bank" },
-  { id: "chinabank", name: "China Bank", category: "Bank" },
-  { id: "eastwest", name: "EastWest Bank", category: "Bank" },
-  { id: "psbank", name: "PSBank", category: "Bank" },
-  { id: "aub", name: "AUB", category: "Bank" },
-  { id: "dbp", name: "DBP", category: "Bank" },
+  // Traditional Banks (regular savings base rates p.a., credited quarterly)
+  {
+    id: "bdo",
+    name: "BDO",
+    category: "Bank",
+    interestRate: 0.0625,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "bpi",
+    name: "BPI",
+    category: "Bank",
+    interestRate: 0.0625,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "metrobank",
+    name: "Metrobank",
+    category: "Bank",
+    interestRate: 0.0625,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "unionbank",
+    name: "UnionBank",
+    category: "Bank",
+    interestRate: 0.1,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "landbank",
+    name: "Landbank",
+    category: "Bank",
+    interestRate: 0.05,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "pnb",
+    name: "PNB",
+    category: "Bank",
+    interestRate: 0.1,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "securitybank",
+    name: "Security Bank",
+    category: "Bank",
+    interestRate: 0.05,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "rcbc",
+    name: "RCBC",
+    category: "Bank",
+    interestRate: 0.125,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "chinabank",
+    name: "China Bank",
+    category: "Bank",
+    interestRate: 0.125,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "eastwest",
+    name: "EastWest Bank",
+    category: "Bank",
+    interestRate: 0.1,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "psbank",
+    name: "PSBank",
+    category: "Bank",
+    interestRate: 0.1,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "aub",
+    name: "AUB",
+    category: "Bank",
+    interestRate: 0.125,
+    interestCrediting: "quarterly",
+  },
+  {
+    id: "dbp",
+    name: "DBP",
+    category: "Bank",
+    interestRate: 0.05,
+    interestCrediting: "quarterly",
+  },
 ];
 
 const USER_ACCOUNTS_KEY = "userAccounts";
@@ -115,6 +252,20 @@ export interface AccountBreakdownItem {
   name: string;
   category: AccountCategory;
   amount: number;
+  interestRate?: number;
+  interestCrediting?: InterestCrediting;
+}
+
+/**
+ * Estimates net annual interest (after 20% PH final withholding tax)
+ * for a given balance and annual interest rate percentage.
+ */
+export function estimateNetAnnualInterest(
+  amount: number,
+  interestRate?: number
+): number {
+  if (!interestRate || interestRate <= 0 || amount <= 0) return 0;
+  return amount * (interestRate / 100) * 0.8;
 }
 
 /**
@@ -179,6 +330,8 @@ export function computeAccountBreakdown(
       name: meta?.name ?? id,
       category: meta?.category ?? "Bank",
       amount: category === "loot" ? amount : Math.max(0, amount),
+      interestRate: meta?.interestRate,
+      interestCrediting: meta?.interestCrediting,
     };
   });
 }

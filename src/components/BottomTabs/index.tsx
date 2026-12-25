@@ -12,7 +12,7 @@ const TABS: TabItem[] = [
   { to: "/", label: "Base", icon: "sword", end: true },
   { to: "/trade-logs", label: "Logs", icon: "hand-coin" },
   { to: "/stashes", label: "Stashes", icon: "bolt" },
-  { to: "/party", label: "Party", icon: "basket" },
+  { to: "/party", label: "Party", icon: "people" },
   { to: "/cards", label: "Cards", icon: "dollar" },
 ];
 

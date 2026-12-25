@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { formatToPeso } from "../../utils/general";
 import {
   AccountBreakdownItem,
   addUserAccount,
   computeAccountBreakdown,
+  estimateNetAnnualInterest,
   getUserAccountIds,
   PH_ACCOUNTS,
 } from "../../utils/phAccounts";
+import { getStashesSummary } from "../../hook/useStashes";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 
@@ -26,13 +29,18 @@ export default function AccountBreakdownModal({
   total,
   close,
 }: AccountBreakdownModalProps) {
+  const navigate = useNavigate();
   const [breakdown, setBreakdown] = useState<AccountBreakdownItem[]>([]);
   const [showAddPicker, setShowAddPicker] = useState(false);
   const [addedIds, setAddedIds] = useState<string[]>([]);
+  const [stashSummary, setStashSummary] = useState({ count: 0, totalStashed: 0 });
 
   const refresh = () => {
     setBreakdown(computeAccountBreakdown(category));
     setAddedIds(getUserAccountIds());
+    if (category === "save") {
+      setStashSummary(getStashesSummary());
+    }
   };
 
   useEffect(() => {
@@ -61,21 +69,66 @@ export default function AccountBreakdownModal({
       title={`${title} Breakdown`}
       subtitle={formatToPeso(total)}
     >
-      <div className="space-y-2 mb-4">
-        {breakdown.map((item) => (
-          <div
-            key={item.id}
-            className="flex justify-between items-center bg-custom-dark/70 border border-white/5 px-3.5 py-3 rounded-2xl"
-          >
-            <div>
-              <p className="text-sm font-medium text-white">{item.name}</p>
-              <p className="text-[11px] text-white/50">{item.category}</p>
-            </div>
-            <span className="text-sm font-semibold text-white tabular-nums">
-              {formatToPeso(item.amount)}
-            </span>
+      {category === "save" && (
+        <div className="flex items-center justify-between bg-custom-teal/40 border border-white/10 px-3.5 py-3 rounded-2xl mb-3">
+          <div>
+            <p className="text-[11px] uppercase tracking-wider text-white/65">
+              Connected Stashes ({stashSummary.count})
+            </p>
+            <p className="text-sm font-semibold text-green-400 tabular-nums">
+              {formatToPeso(stashSummary.totalStashed)} stashed
+            </p>
           </div>
-        ))}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              close();
+              navigate("/stashes");
+            }}
+          >
+            View Stashes
+          </Button>
+        </div>
+      )}
+
+      <div className="space-y-2 mb-4">
+        {breakdown.map((item) => {
+          const estNet =
+            category !== "spend"
+              ? estimateNetAnnualInterest(item.amount, item.interestRate)
+              : 0;
+          return (
+            <div
+              key={item.id}
+              className="flex justify-between items-center bg-custom-dark/70 border border-white/5 px-3.5 py-3 rounded-2xl"
+            >
+              <div className="min-w-0 pr-2">
+                <p className="text-sm font-medium text-white truncate">
+                  {item.name}
+                </p>
+                <p className="text-[11px] text-white/50">
+                  {item.category}
+                  {item.interestRate ? (
+                    <span className="text-custom-light ml-1.5">
+                      · {item.interestRate}% p.a. ({item.interestCrediting})
+                    </span>
+                  ) : null}
+                </p>
+              </div>
+              <div className="text-right shrink-0">
+                <span className="text-sm font-semibold text-white tabular-nums block">
+                  {formatToPeso(item.amount)}
+                </span>
+                {estNet > 0 && (
+                  <span className="text-[10px] text-green-400/90 tabular-nums block">
+                    ~{formatToPeso(estNet)}/yr net
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {showAddPicker ? (
@@ -114,6 +167,11 @@ export default function AccountBreakdownModal({
                         className="text-xs bg-custom-teal/90 text-white px-3 py-1.5 rounded-full hover:bg-custom-teal active:scale-95 transition"
                       >
                         + {acc.name}
+                        {acc.interestRate ? (
+                          <span className="opacity-75 ml-1">
+                            {acc.interestRate}%
+                          </span>
+                        ) : null}
                       </button>
                     ))}
                   </div>
