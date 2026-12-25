@@ -1,50 +1,53 @@
-# React + TypeScript + Vite
+# Budge
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A mobile-first personal finance tracker with a game-inspired twist. Amounts are shown in Philippine pesos (₱).
 
-Currently, two official plugins are available:
+**Live demo:** https://react-budge.netlify.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## Expanding the ESLint configuration
+- **Base:** swipeable balance cards (including Loot in Hand and Vault) with a bank / e-wallet breakdown, quick actions and recent logs.
+- **Add Loot:** record money coming in to an account.
+- **Move to Vault:** set money aside as savings.
+- **Burn Loot:** record spending as a single entry, by item or split equally.
+- **Trade Logs:** review income, vault transfers and spending.
+- **Stashes:** sinking funds for upcoming goals.
+- **Party:** track party members and their bounties.
+- **Cards:** track credit card limits, balances, utilization, statement days and due days.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Glossary
 
-- Configure the top-level `parserOptions` property like this:
+| Term | Meaning |
+|---|---|
+| Loot | Money |
+| Vault | Savings |
+| Burn | Spend |
+| Trade Log | Transaction record |
+| Stash | Savings goal |
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## Tech stack
+
+- React
+- TypeScript
+- Vite
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) and npm.
+
+```bash
+git clone <repository-url>
+cd <project-folder>
+npm install
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Then open http://localhost:5173.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+## Scripts
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Preview the production build |
