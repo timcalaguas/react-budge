@@ -26,11 +26,11 @@ export default function Party() {
   const [personModalOpen, setPersonModalOpen] = useState(false);
   const [newPersonName, setNewPersonName] = useState("");
 
-  const [abonoModalOpen, setAbonoModalOpen] = useState(false);
-  const [abonoPerson, setAbonoPerson] = useState("");
-  const [abonoTitle, setAbonoTitle] = useState("");
-  const [abonoAmount, setAbonoAmount] = useState("");
-  const [abonoDate, setAbonoDate] = useState(todayDateInput());
+  const [bountyModalOpen, setBountyModalOpen] = useState(false);
+  const [bountyPerson, setBountyPerson] = useState("");
+  const [bountyTitle, setBountyTitle] = useState("");
+  const [bountyAmount, setBountyAmount] = useState("");
+  const [bountyDate, setBountyDate] = useState(todayDateInput());
 
   const [payingItem, setPayingItem] = useState<PartyTabItem | null>(null);
   const [payAccount, setPayAccount] = useState("cash");
@@ -40,12 +40,12 @@ export default function Party() {
     .filter((item) => !item.paid)
     .reduce((sum, item) => sum + item.amount, 0);
 
-  const openAddAbonoModal = (defaultPerson?: string) => {
-    setAbonoPerson(defaultPerson ?? selectedPerson ?? people[0] ?? "");
-    setAbonoTitle("");
-    setAbonoAmount("");
-    setAbonoDate(todayDateInput());
-    setAbonoModalOpen(true);
+  const openAddBountyModal = (defaultPerson?: string) => {
+    setBountyPerson(defaultPerson ?? selectedPerson ?? people[0] ?? "");
+    setBountyTitle("");
+    setBountyAmount("");
+    setBountyDate(todayDateInput());
+    setBountyModalOpen(true);
   };
 
   const handleAddPerson = (e: React.FormEvent) => {
@@ -65,11 +65,11 @@ export default function Party() {
     setPersonModalOpen(false);
   };
 
-  const handleAddAbono = (e: React.FormEvent) => {
+  const handleAddBounty = (e: React.FormEvent) => {
     e.preventDefault();
-    const person = abonoPerson.trim();
-    const title = abonoTitle.trim();
-    const amount = parseFloat(abonoAmount);
+    const person = bountyPerson.trim();
+    const title = bountyTitle.trim();
+    const amount = parseFloat(bountyAmount);
 
     if (!person) {
       toast.error("Please select or add a person first");
@@ -84,13 +84,13 @@ export default function Party() {
       return;
     }
 
-    const timestamp = abonoDate
-      ? new Date(`${abonoDate}T12:00:00`).getTime()
+    const timestamp = bountyDate
+      ? new Date(`${bountyDate}T12:00:00`).getTime()
       : Date.now();
 
     addItem(person, title, amount, timestamp);
     toast.success(`Added ${formatToPeso(amount)} for ${person}`);
-    setAbonoModalOpen(false);
+    setBountyModalOpen(false);
   };
 
   const personItems = selectedPerson
@@ -124,15 +124,15 @@ export default function Party() {
                 </h4>
                 <p className="text-xs text-white/60">
                   {personItems.length}{" "}
-                  {personItems.length === 1 ? "abono" : "abonos"}
+                  {personItems.length === 1 ? "bounty" : "bounties"}
                 </p>
               </div>
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => openAddAbonoModal(selectedPerson)}
+                onClick={() => openAddBountyModal(selectedPerson)}
               >
-                + Add Abono
+                + Add Bounty
               </Button>
             </div>
 
@@ -199,7 +199,7 @@ export default function Party() {
                   </div>
                 ))
               ) : (
-                <EmptyState>No abonos for {selectedPerson} yet.</EmptyState>
+                <EmptyState>No bounties for {selectedPerson} yet.</EmptyState>
               )}
             </div>
           </>
@@ -223,15 +223,15 @@ export default function Party() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => openAddAbonoModal()}
+                  onClick={() => openAddBountyModal()}
                 >
-                  + Abono
+                  + Bounty
                 </Button>
               </div>
             </div>
 
             <p className="text-sm text-white/60 mb-4">
-              Tap a party member to view their abonos and dates.
+              Tap a party member to view their bounties and dates.
             </p>
 
             {totalUnpaidAll > 0 && (
@@ -265,7 +265,7 @@ export default function Party() {
                         <h6 className="text-white font-semibold">{person}</h6>
                         <p className="text-xs text-white/60">
                           {pItems.length}{" "}
-                          {pItems.length === 1 ? "abono" : "abonos"}
+                          {pItems.length === 1 ? "bounty" : "bounties"}
                           {unpaidCount > 0 ? ` • ${unpaidCount} unpaid` : ""}
                         </p>
                       </div>
@@ -318,18 +318,18 @@ export default function Party() {
       </Modal>
 
       <Modal
-        open={abonoModalOpen}
-        onClose={() => setAbonoModalOpen(false)}
-        id="add-abono-title"
-        title="Add Manual Abono"
+        open={bountyModalOpen}
+        onClose={() => setBountyModalOpen(false)}
+        id="add-bounty-title"
+        title="Add Manual Bounty"
       >
-        <form onSubmit={handleAddAbono}>
+        <form onSubmit={handleAddBounty}>
           {people.length > 0 ? (
             <Select
-              id="abono-person"
+              id="bounty-person"
               label="person"
-              value={abonoPerson}
-              onChange={(e) => setAbonoPerson(e.target.value)}
+              value={bountyPerson}
+              onChange={(e) => setBountyPerson(e.target.value)}
               wrapperClassName="mb-3"
               options={[
                 { value: "", label: "Select a person" },
@@ -339,8 +339,8 @@ export default function Party() {
           ) : (
             <Input
               label="person"
-              setValue={setAbonoPerson}
-              value={abonoPerson}
+              setValue={setBountyPerson}
+              value={bountyPerson}
               type="text"
               placeholder="e.g. Juan"
             />
@@ -348,15 +348,15 @@ export default function Party() {
 
           <Input
             label="description"
-            setValue={setAbonoTitle}
-            value={abonoTitle}
+            setValue={setBountyTitle}
+            value={bountyTitle}
             type="text"
             placeholder="e.g. Lunch share"
           />
           <Input
             label="amount"
-            setValue={setAbonoAmount}
-            value={abonoAmount}
+            setValue={setBountyAmount}
+            value={bountyAmount}
             type="number"
             placeholder="0"
             min="0"
@@ -364,13 +364,13 @@ export default function Party() {
           />
           <Input
             label="date"
-            setValue={setAbonoDate}
-            value={abonoDate}
+            setValue={setBountyDate}
+            value={bountyDate}
             type="date"
           />
 
           <Button type="submit" fullWidth className="mt-1">
-            Save Abono
+            Save Bounty
           </Button>
         </form>
       </Modal>

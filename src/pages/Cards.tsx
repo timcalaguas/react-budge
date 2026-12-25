@@ -2,6 +2,9 @@ import { useState } from "react";
 import Header from "../components/Header";
 import Icon from "../components/Icon";
 import { Input } from "../components/Input";
+import { Modal } from "../components/ui/Modal";
+import { Button } from "../components/ui/Button";
+import { Select } from "../components/ui/Select";
 import { EmptyState } from "../components/ui/EmptyState";
 import {
   CreditCard,
@@ -86,13 +89,9 @@ export default function Cards() {
               Credit Cards
             </h4>
           </div>
-          <button
-            type="button"
-            onClick={() => setAddOpen(true)}
-            className="text-xs font-medium bg-custom-teal text-white px-3 py-1.5 rounded-full hover:bg-custom-teal/80 active:scale-95 transition"
-          >
+          <Button variant="secondary" size="sm" onClick={() => setAddOpen(true)}>
             + Add Card
-          </button>
+          </Button>
         </div>
 
         <p className="text-sm text-white/60 mb-4">
@@ -172,36 +171,36 @@ export default function Cards() {
                   </div>
 
                   <div className="flex justify-end gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => {
                         setActionCard(card);
                         setActionMode("charge");
                         setActionAmount("");
                       }}
-                      className="text-xs font-medium px-3 py-1.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition"
                     >
                       Charge
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => {
                         setActionCard(card);
                         setActionMode("pay");
                         setActionAmount("");
                       }}
-                      className="text-xs font-medium px-3 py-1.5 rounded-full bg-custom-teal text-white hover:bg-custom-teal/80 transition"
                     >
                       Pay
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteCard(card.id)}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
                       aria-label={`Delete ${card.bank} ${card.cardName}`}
-                      className="text-xs font-medium px-3 py-1.5 rounded-full bg-red-600/80 text-white hover:bg-red-500 transition"
+                      onClick={() => deleteCard(card.id)}
                     >
                       Delete
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -215,181 +214,123 @@ export default function Cards() {
         </div>
       </div>
 
-      {/* Add Card Modal */}
-      {addOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md grid place-items-center p-4"
-          onClick={() => setAddOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="add-card-title"
-        >
-          <div
-            className="relative w-full max-w-md bg-custom-teal p-4 rounded-2xl max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h5 id="add-card-title" className="uppercase font-semibold mb-3">
-              Add Credit Card
-            </h5>
-            <form onSubmit={handleAddCard}>
-              <div className="relative flex flex-col mb-3">
-                <label htmlFor="card-bank" className="mb-1 text-sm">
-                  bank
-                </label>
-                <div className="relative">
-                  <select
-                    id="card-bank"
-                    value={bank}
-                    onChange={(e) => setBank(e.target.value)}
-                    className="w-full appearance-none bg-custom-dark px-3 py-2 rounded pr-8"
-                  >
-                    {PH_BANKS.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                    <option value="__custom__">Other Bank...</option>
-                  </select>
-                  <Icon
-                    className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-                    icon="chevron-down"
-                    size={16}
-                  />
-                </div>
-              </div>
+      <Modal
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        id="add-card-title"
+        title="Add Credit Card"
+      >
+        <form onSubmit={handleAddCard}>
+          <Select
+            id="card-bank"
+            label="bank"
+            value={bank}
+            onChange={(e) => setBank(e.target.value)}
+            wrapperClassName="mb-3"
+            options={[
+              ...PH_BANKS.map((b) => ({ value: b, label: b })),
+              { value: "__custom__", label: "Other Bank..." },
+            ]}
+          />
 
-              {bank === "__custom__" && (
-                <Input
-                  label="custom bank name"
-                  setValue={setCustomBank}
-                  value={customBank}
-                  type="text"
-                  placeholder="e.g. HSBC"
-                />
-              )}
+          {bank === "__custom__" && (
+            <Input
+              label="custom bank name"
+              setValue={setCustomBank}
+              value={customBank}
+              type="text"
+              placeholder="e.g. HSBC"
+            />
+          )}
 
-              <Input
-                label="card name"
-                setValue={setCardName}
-                value={cardName}
-                type="text"
-                placeholder="e.g. Rewards Platinum"
-              />
-              <Input
-                label="last 4 digits (optional)"
-                setValue={setLastFour}
-                value={lastFour}
-                type="text"
-                placeholder="e.g. 1234"
-              />
-              <Input
-                label="credit limit"
-                setValue={setCreditLimit}
-                value={creditLimit}
-                type="number"
-                placeholder="50000"
-                min="0"
-                step="any"
-              />
-              <Input
-                label="current balance"
-                setValue={setBalance}
-                value={balance}
-                type="number"
-                placeholder="0"
-                min="0"
-                step="any"
-              />
+          <Input
+            label="card name"
+            setValue={setCardName}
+            value={cardName}
+            type="text"
+            placeholder="e.g. Rewards Platinum"
+          />
+          <Input
+            label="last 4 digits (optional)"
+            setValue={setLastFour}
+            value={lastFour}
+            type="text"
+            placeholder="e.g. 1234"
+          />
+          <Input
+            label="credit limit"
+            setValue={setCreditLimit}
+            value={creditLimit}
+            type="number"
+            placeholder="50000"
+            min="0"
+            step="any"
+          />
+          <Input
+            label="current balance"
+            setValue={setBalance}
+            value={balance}
+            type="number"
+            placeholder="0"
+            min="0"
+            step="any"
+          />
 
-              <div className="grid grid-cols-2 gap-3">
-                <Input
-                  label="statement day"
-                  setValue={setStatementDay}
-                  value={statementDay}
-                  type="number"
-                  placeholder="15"
-                  min="1"
-                  step="1"
-                />
-                <Input
-                  label="due day"
-                  setValue={setDueDay}
-                  value={dueDay}
-                  type="number"
-                  placeholder="5"
-                  min="1"
-                  step="1"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="bg-white text-custom-teal font-medium px-2 py-2 rounded w-full hover:bg-white/90 active:scale-[0.99] transition"
-              >
-                Save Card
-              </button>
-            </form>
-            <button
-              type="button"
-              aria-label="Close modal"
-              className="absolute bg-red-600 p-2 rounded-full right-3 top-3 hover:bg-red-500 transition"
-              onClick={() => setAddOpen(false)}
-            >
-              <Icon icon="close" size={16} />
-            </button>
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="statement day"
+              setValue={setStatementDay}
+              value={statementDay}
+              type="number"
+              placeholder="15"
+              min="1"
+              step="1"
+            />
+            <Input
+              label="due day"
+              setValue={setDueDay}
+              value={dueDay}
+              type="number"
+              placeholder="5"
+              min="1"
+              step="1"
+            />
           </div>
-        </div>
-      )}
 
-      {/* Charge / Pay Modal */}
-      {actionCard && (
-        <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md grid place-items-center p-4"
-          onClick={() => setActionCard(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="card-action-title"
-        >
-          <div
-            className="relative w-full max-w-md bg-custom-teal p-4 rounded-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h5 id="card-action-title" className="uppercase font-semibold mb-1">
-              {actionMode === "charge" ? "Record Charge" : "Record Payment"}
-            </h5>
-            <p className="text-xs text-white/75 mb-3">
-              {actionCard.bank} {actionCard.cardName} • Used:{" "}
-              {formatToPeso(actionCard.balance)} /{" "}
-              {formatToPeso(actionCard.creditLimit)}
-            </p>
-            <form onSubmit={handleCardAction}>
-              <Input
-                label="amount"
-                setValue={setActionAmount}
-                value={actionAmount}
-                type="number"
-                placeholder="0"
-                min="0"
-                step="any"
-              />
-              <button
-                type="submit"
-                className="bg-white text-custom-teal font-medium px-2 py-2 rounded w-full hover:bg-white/90 active:scale-[0.99] transition"
-              >
-                {actionMode === "charge" ? "Add Charge" : "Apply Payment"}
-              </button>
-            </form>
-            <button
-              type="button"
-              aria-label="Close modal"
-              className="absolute bg-red-600 p-2 rounded-full right-3 top-3 hover:bg-red-500 transition"
-              onClick={() => setActionCard(null)}
-            >
-              <Icon icon="close" size={16} />
-            </button>
-          </div>
-        </div>
-      )}
+          <Button type="submit" fullWidth className="mt-1">
+            Save Card
+          </Button>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(actionCard)}
+        onClose={() => setActionCard(null)}
+        id="card-action-title"
+        title={actionMode === "charge" ? "Record Charge" : "Record Payment"}
+        subtitle={
+          actionCard
+            ? `${actionCard.bank} ${actionCard.cardName} • Used: ${formatToPeso(
+                actionCard.balance
+              )} / ${formatToPeso(actionCard.creditLimit)}`
+            : undefined
+        }
+      >
+        <form onSubmit={handleCardAction}>
+          <Input
+            label="amount"
+            setValue={setActionAmount}
+            value={actionAmount}
+            type="number"
+            placeholder="0"
+            min="0"
+            step="any"
+          />
+          <Button type="submit" fullWidth className="mt-1">
+            {actionMode === "charge" ? "Add Charge" : "Apply Payment"}
+          </Button>
+        </form>
+      </Modal>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 
 interface ModalProps {
@@ -11,9 +11,12 @@ interface ModalProps {
   headerAction?: ReactNode;
 }
 
+const DISMISS_THRESHOLD = 90;
+
 /**
  * Reusable HIG-inspired modal sheet with frosted backdrop,
- * Escape-key and backdrop dismissal, and accessible heading.
+ * swipe-down-to-close gesture on mobile, Escape-key and backdrop
+ * dismissal, and accessible heading.
  */
 export function Modal({
   open,
@@ -24,8 +27,17 @@ export function Modal({
   children,
   headerAction,
 }: ModalProps) {
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const startYRef = useRef<number | null>(null);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setDragY(0);
+      setDragging(false);
+      startYRef.current = null;
+      return;
+    }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -34,6 +46,32 @@ export function Modal({
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    startYRef.current = e.touches[0].clientY;
+    setDragging(true);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (startYRef.current === null) return;
+    const delta = e.touches[0].clientY - startYRef.current;
+    if (delta > 0) {
+      setDragY(delta);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (dragY > DISMISS_THRESHOLD) {
+      setDragY(0);
+      setDragging(false);
+      startYRef.current = null;
+      onClose();
+      return;
+    }
+    setDragY(0);
+    setDragging(false);
+    startYRef.current = null;
+  };
 
   return (
     <div
@@ -44,12 +82,30 @@ export function Modal({
       aria-labelledby={id}
     >
       <div
-        className="relative w-full sm:max-w-md bg-custom-slate/95 backdrop-blur-2xl border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl shadow-black/50 max-h-[90vh] flex flex-col"
+        className={`relative w-full sm:max-w-md bg-custom-slate/95 backdrop-blur-2xl border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl shadow-black/50 max-h-[90vh] flex flex-col ${
+          dragging ? "" : "transition-transform duration-200 ease-out"
+        }`}
+        style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden" />
+        {/* Drag handle / swipe-to-close zone */}
+        <div
+          className="sm:hidden -mt-2 pt-2 pb-3 cursor-grab active:cursor-grabbing touch-none"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+        >
+          <div className="w-10 h-1 bg-white/25 rounded-full mx-auto" />
+        </div>
 
-        <div className="flex items-start justify-between gap-3 mb-4">
+        <div
+          className="flex items-start justify-between gap-3 mb-4"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+        >
           <div className="min-w-0">
             <h5
               id={id}
